@@ -1,0 +1,85 @@
+{% extends "blog_post.html" %}
+{% block article_content %}
+
+<p>TryPriceMe started as a US-only tool. Adding multi-region support turned out to be far more interesting an engineering problem than simply writing new scrapers — it forced us to rethink how we model stores, currencies, and results across the entire system.</p>
+
+<h2>The original design</h2>
+
+<p>Version one was simple: a list of scraper functions, a <code>ThreadPoolExecutor</code> that ran them all in parallel, and a results list sorted by price. Everything was implicitly USD.</p>
+
+<p>As soon as we added a second currency, that fell apart. You can't sort ₹ alongside $ and produce a meaningful ranking. The results architecture needed to know which currency each result was in, and the frontend needed to render that per-result rather than assuming a single global currency.</p>
+
+<h2>The REGIONS and STORE_REGIONS design</h2>
+
+<p>We settled on two top-level dictionaries:</p>
+
+<pre><code>REGIONS = {
+    "us": {"label": "United States", "currency": "USD", "symbol": "$"},
+    "uk": {"label": "United Kingdom", "currency": "GBP", "symbol": "£"},
+    "in": {"label": "India",          "currency": "INR", "symbol": "₹"},
+    "au": {"label": "Australia",      "currency": "AUD", "symbol": "A$"},
+    "global": {"label": "Global",     "currency": "USD", "symbol": "$"},
+}
+
+STORE_REGIONS = {
+    "us":     [scrape_amazon_us, scrape_ebay_us, scrape_walmart, ...],
+    "uk":     [scrape_amazon_uk, scrape_ebay_uk, scrape_argos, scrape_currys],
+    "in":     [scrape_amazon_in, scrape_flipkart],
+    "au":     [scrape_amazon_au, scrape_jbhifi],
+    "global": [scrape_amazon_us, scrape_ebay_us, scrape_aliexpress, scrape_newegg],
+}</code></pre>
+
+<p>Each result carries its own <code>currency</code> field, set by the scraper that produced it. The API response includes region-level metadata too, so the frontend can show "Best price in £" rather than a generic label.</p>
+
+<h2>Adding the UK: straightforward but not trivial</h2>
+
+<p>Amazon UK and eBay UK were the easy ones — the page structure is nearly identical to their US counterparts. The price selectors are the same; only the currency differs.</p>
+
+<p>Argos was more interesting. Their search results page is server-side rendered with a clean HTML structure, which actually makes it <em>easier</em> to scrape than most modern SPAs. The challenge was the price format — Argos sometimes shows "£29.99" and sometimes "£29" without the decimal for round numbers, so the price parser needed to handle both.</p>
+
+<p>Currys uses a React frontend that lazy-loads product cards. The Playwright scroll-and-wait pattern that works for Amazon handled this well.</p>
+
+<h2>India: Flipkart's class name chaos</h2>
+
+<p>Flipkart is the engineering war story of this project. Their frontend uses CSS Modules with hashed class names — something like <code>._1AtVbE col-12-12</code> — and these hashes regenerate on every production deploy. A selector that targets <code>._1AtVbE</code> directly breaks silently the next time Flipkart ships.</p>
+
+<p>The fix was structural: find elements by their data attributes and DOM position rather than their class names. Flipkart uses <code>data-id</code> attributes on product containers that are functional and therefore stable. From there, we find the first text node that looks like a product title and the first text node that matches a price pattern.</p>
+
+<div class="callout callout-info">
+  <div class="callout-icon">📌</div>
+  <div class="callout-body"><strong>Lesson learned:</strong> Never scrape by generated class names. Use data attributes, ARIA roles, or structural position — anything that's present because it's <em>needed</em>, not because a CSS bundler put it there.</div>
+</div>
+
+<h2>Australia: JB Hi-Fi's hashed component names</h2>
+
+<p>JB Hi-Fi's frontend uses a component library where class names include build-time hashes — <code>ProductCard_productCard__a3f7b</code> style. Unlike Flipkart these don't rotate on every deploy, but they're still opaque.</p>
+
+<p>We use pattern matching: <code>[class*="ProductCard"]</code> matches any class that contains the string "ProductCard" regardless of the hash suffix. This is slightly fragile — if they rename the component entirely it breaks — but it's been stable enough in practice.</p>
+
+<h2>Global: AliExpress</h2>
+
+<p>AliExpress is the most aggressive in terms of bot detection among the Global region stores. Their listings also mix USD prices with local currency depending on your IP geolocation, which creates parsing inconsistencies. We normalise everything to USD for the Global region and note in the result that prices may vary by location.</p>
+
+<h2>Concurrency across regions</h2>
+
+<p>Each region runs its scrapers concurrently via <code>ThreadPoolExecutor</code>, capped at 4 workers to avoid overwhelming the scraping host. The cap matters — spinning up 10 Chromium instances simultaneously on a laptop is enough to make the fan scream and the machine crawl.</p>
+
+<pre><code>def scrape_all_sites(product: str, region: str) -> list[dict]:
+    scrapers = STORE_REGIONS.get(region, STORE_REGIONS["us"])
+    results = []
+    with ThreadPoolExecutor(max_workers=min(len(scrapers), 4)) as ex:
+        futures = {ex.submit(fn, product): fn for fn in scrapers}
+        for future in as_completed(futures):
+            results.extend(future.result() or [])
+    return sorted(
+        [r for r in results if r.get("price")],
+        key=lambda r: r["price"]
+    )</code></pre>
+
+<p>Filtering out <code>None</code> prices before sorting is important — a scraper that gets blocked will return empty results rather than crashing, and <code>None</code> prices from partial matches need to be dropped before the sort.</p>
+
+<h2>What we'd do differently</h2>
+
+<p>If we were starting fresh, we'd build the multi-region model from day one. Retrofitting it into a single-region architecture meant touching almost every layer: the scraper interface, the API response shape, the frontend JS, the CSS for currency symbols. It wasn't hard, but it was more work than designing for it upfront would have been.</p>
+
+{% endblock %}

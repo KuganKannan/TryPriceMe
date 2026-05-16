@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}TryPriceMe — Price Comparison Tool{% endblock %}
+
+{% block content %}
+<main class="tool-main">
+  <div class="tool-hero">
+    <h1>Find the best price,<br/><span class="highlight">instantly.</span></h1>
+    <p>Searches top retailers in your region, in real time.</p>
+  </div>
+
+  <div class="region-selector" id="region-selector">
+    <button class="region-btn active" data-region="us">🇺🇸 US</button>
+    <button class="region-btn" data-region="uk">🇬🇧 UK</button>
+    <button class="region-btn" data-region="in">🇮🇳 India</button>
+    <button class="region-btn" data-region="au">🇦🇺 Australia</button>
+    <button class="region-btn" data-region="global">🌐 Global</button>
+  </div>
+
+  <div class="search-box">
+    <input id="query" type="text" placeholder='Try "Sony WH-1000XM5" or "Nintendo Switch"…' autocomplete="off" />
+    <button id="voice-btn" title="Search by voice" onclick="toggleVoiceInput()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg></button>
+    <button id="search-btn" onclick="doSearch()">Search</button>
+  </div>
+
+  <div class="sources" id="sources"></div>
+
+  <div id="output">
+    <div class="state">
+      <div class="icon">&#128269;</div>
+      Select a region and enter a product to compare prices.
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

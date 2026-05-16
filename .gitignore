@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.claude/
+debug_*.png
+*.png
+ms-playwright/

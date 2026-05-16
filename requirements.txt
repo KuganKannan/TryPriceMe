@@ -1,0 +1,8 @@
+flask>=3.0
+gunicorn>=22.0
+requests>=2.31
+beautifulsoup4>=4.12
+playwright>=1.44
+playwright-stealth>=1.0.6
+supabase>=2.0
+python-dotenv>=1.0

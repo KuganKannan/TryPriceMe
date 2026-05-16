@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}TryPriceMe — Compare prices instantly{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="lp-hero">
+  <div class="lp-glow"></div>
+  <div class="lp-hero-inner">
+    <div class="hero-badge">✦ Real-time prices &nbsp;·&nbsp; Reviews included &nbsp;·&nbsp; Free forever</div>
+    <h1>The smarter way to<br/><span class="highlight">compare prices.</span></h1>
+    <p class="hero-sub">We search 15+ stores simultaneously and surface star ratings &amp; review counts — so you always find the best price <em>and</em> the most trusted product.</p>
+    <div class="hero-actions">
+      <a href="/tool" class="btn btn-primary btn-lg">Start Comparing →</a>
+      <a href="#how-it-works" class="btn btn-ghost btn-lg">How it works ↓</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">15+</div>
+        <div class="hero-stat-label">Retailers</div>
+      </div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">5</div>
+        <div class="hero-stat-label">Regions</div>
+      </div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">Live</div>
+        <div class="hero-stat-label">Real-time data</div>
+      </div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">Free</div>
+        <div class="hero-stat-label">No sign-up needed</div>
+      </div>
+    </div>
+
+    <!-- ── Mini result preview ── -->
+    <div class="hero-preview">
+      <div class="preview-bar">
+        <span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span>
+        <span class="preview-url">trypriceme.com/tool · Sony WH-1000XM5</span>
+      </div>
+      <div class="preview-rec">
+        <div class="preview-rec-header">
+          <span class="preview-rec-badge">★ Our Pick</span>
+          <span class="preview-rec-reason">Rated 4.8★ by 12,450 reviewers at a competitive price</span>
+        </div>
+        <div class="preview-rec-body">
+          <div class="preview-rec-info">
+            <div class="preview-rec-title">Sony WH-1000XM5 Wireless Noise Canceling Headphones</div>
+            <div class="preview-rec-meta">
+              <span class="preview-tag preview-tag-amazon">Amazon</span>
+            </div>
+            <div class="preview-rec-stars">★★★★★ <strong>4.8</strong> <span class="preview-review-count">(12,450 reviews)</span></div>
+          </div>
+          <div class="preview-rec-price">$279.00</div>
+        </div>
+      </div>
+      <div class="preview-rows">
+        <div class="preview-row preview-row-best">
+          <span class="preview-rank preview-rank-best">1</span>
+          <span class="preview-name">Sony WH-1000XM5 — Amazon</span>
+          <span class="preview-stars">★★★★★ 4.8</span>
+          <span class="preview-price best-price">$279.00</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-rank">2</span>
+          <span class="preview-name">Sony WH-1000XM5 — Best Buy</span>
+          <span class="preview-stars">★★★★½ 4.6</span>
+          <span class="preview-price">$299.00</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-rank">3</span>
+          <span class="preview-name">Sony WH-1000XM5 — Walmart</span>
+          <span class="preview-stars">★★★★☆ 4.3</span>
+          <span class="preview-price">$319.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ── -->
+<section class="lp-section lp-section-alt" id="features">
+  <div class="lp-section-inner">
+    <div class="section-label">Why TryPriceMe</div>
+    <h2 class="section-title">Price comparison that<br/>actually helps you decide</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon-wrap fi-blue">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <div class="feature-title">Real-time results</div>
+        <div class="feature-desc">Every search hits live store listings — no cached prices, no stale data. Always accurate.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap fi-yellow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="feature-title">Review-based picks</div>
+        <div class="feature-desc">We show star ratings and review counts alongside every price so you buy with confidence.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap fi-green">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="feature-title">Smart recommendations</div>
+        <div class="feature-desc">Our algorithm scores price, rating, and review volume to recommend the true best value.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap fi-purple">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <div class="feature-title">Multi-region coverage</div>
+        <div class="feature-desc">US, UK, India, Australia, and Global — the store list and currency adapt automatically.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap fi-teal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div class="feature-title">Direct store links</div>
+        <div class="feature-desc">Every result goes straight to the product page — no middlemen, no affiliate popups.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap fi-pink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <div class="feature-title">Search history</div>
+        <div class="feature-desc">Sign in to save every search. Re-run a past comparison in one click — never lose a deal.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Testimonials ── -->
+<section class="lp-section">
+  <div class="lp-section-inner">
+    <div class="section-label">User reviews</div>
+    <h2 class="section-title">Shoppers love<br/>TryPriceMe</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"Saved $80 on headphones in under a minute. Seeing review scores right next to each price is exactly what I needed — finally a comparison tool that shows both."</p>
+        <div class="t-author">
+          <div class="t-avatar">A</div>
+          <div class="t-author-info">
+            <div class="t-name">Alex R.</div>
+            <div class="t-role">Tech enthusiast, California</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"I was about to buy a laptop from the first Google result. TryPriceMe found the same model $120 cheaper with better reviews. It pays to compare."</p>
+        <div class="t-author">
+          <div class="t-avatar">M</div>
+          <div class="t-author-info">
+            <div class="t-name">Maya S.</div>
+            <div class="t-role">Student, New York</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"The 'Our Pick' recommendation is brilliant — it doesn't just find the cheapest, it weighs reviews too. This is how price comparison should work."</p>
+        <div class="t-author">
+          <div class="t-avatar">J</div>
+          <div class="t-author-info">
+            <div class="t-name">James K.</div>
+            <div class="t-role">Deal hunter, London</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How it works ── -->
+<section class="lp-section lp-section-alt" id="how-it-works">
+  <div class="lp-section-inner">
+    <div class="section-label">Simple by design</div>
+    <h2 class="section-title">Up and running in<br/>three steps</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <div class="step-title">Pick your region</div>
+          <div class="step-desc">Choose from US, UK, India, Australia, or Global. The store list and currency adapt automatically.</div>
+        </div>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <div class="step-title">Search any product</div>
+          <div class="step-desc">Type a product name — headphones, laptops, shoes, anything. We fire live searches across every supported store simultaneously.</div>
+        </div>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <div class="step-title">Compare, review &amp; save</div>
+          <div class="step-desc">Results come back sorted by price with star ratings and review counts. Our Pick highlights the best overall value. Click any card to go straight to the listing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Supported Stores ── -->
+<section class="lp-section">
+  <div class="lp-section-inner">
+    <div class="section-label">Coverage</div>
+    <h2 class="section-title">15+ stores across<br/>5 regions</h2>
+    <div class="regions-block">
+      <div class="region-row">
+        <div class="region-name">🇺🇸 United States</div>
+        <div class="store-pills">
+          <span class="store-pill">Amazon</span>
+          <span class="store-pill">eBay</span>
+          <span class="store-pill">Walmart</span>
+          <span class="store-pill">Best Buy</span>
+          <span class="store-pill">Target</span>
+          <span class="store-pill">Newegg</span>
+        </div>
+      </div>
+      <div class="region-row">
+        <div class="region-name">🇬🇧 United Kingdom</div>
+        <div class="store-pills">
+          <span class="store-pill">Amazon UK</span>
+          <span class="store-pill">eBay UK</span>
+          <span class="store-pill">Argos</span>
+          <span class="store-pill">Currys</span>
+        </div>
+      </div>
+      <div class="region-row">
+        <div class="region-name">🇮🇳 India</div>
+        <div class="store-pills">
+          <span class="store-pill">Amazon IN</span>
+          <span class="store-pill">Flipkart</span>
+        </div>
+      </div>
+      <div class="region-row">
+        <div class="region-name">🇦🇺 Australia</div>
+        <div class="store-pills">
+          <span class="store-pill">Amazon AU</span>
+          <span class="store-pill">JB Hi-Fi</span>
+        </div>
+      </div>
+      <div class="region-row">
+        <div class="region-name">🌐 Global</div>
+        <div class="store-pills">
+          <span class="store-pill">Amazon</span>
+          <span class="store-pill">eBay</span>
+          <span class="store-pill">AliExpress</span>
+          <span class="store-pill">Newegg</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="lp-cta">
+  <div class="lp-cta-glow"></div>
+  <div class="lp-cta-inner">
+    <div class="section-label">Get started free</div>
+    <h2 class="section-title">Stop overpaying.<br/>Start comparing.</h2>
+    <p class="cta-sub">Free to use. No account needed. Real prices, real reviews, right now.</p>
+    <div class="cta-actions">
+      <a href="/tool" class="btn btn-primary btn-lg">Compare prices now →</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — TryPriceMe Blog{% endblock %}
+
+{% block content %}
+<div class="article-page">
+  <a href="/blog" class="article-back">← Back to Blog</a>
+
+  <article>
+    <header class="article-header">
+      <div class="article-meta">
+        <span class="blog-tag">{{ post.tag }}</span>
+        <span class="blog-date">{{ post.date }}</span>
+        <span class="article-read-time">{{ post.read_time }}</span>
+      </div>
+      <h1 class="article-title">{{ post.title }}</h1>
+      <p class="article-subtitle">{{ post.subtitle }}</p>
+      <div class="article-author-row">
+        <div class="blog-author-avatar blog-author-avatar-lg">K</div>
+        <div class="author-info">
+          <div class="author-name">Kugan Kannan</div>
+          <div class="author-role">Founder, KuraFi Labs</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="prose">
+      {% block article_content %}{% endblock %}
+    </div>
+
+    <div class="article-end">
+      <div class="article-end-nav">
+        {% if post.prev %}
+        <a href="/blog/{{ post.prev.slug }}" class="article-nav-link article-nav-prev">
+          <span class="article-nav-dir">← Previous</span>
+          <span class="article-nav-title">{{ post.prev.title }}</span>
+        </a>
+        {% endif %}
+        {% if post.next %}
+        <a href="/blog/{{ post.next.slug }}" class="article-nav-link article-nav-next">
+          <span class="article-nav-dir">Next →</span>
+          <span class="article-nav-title">{{ post.next.title }}</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="article-cta">
+      <div class="section-label">Try it out</div>
+      <p>TryPriceMe is free — no account needed.</p>
+      <a href="/tool" class="btn btn-primary">Start Comparing Prices →</a>
+    </div>
+  </article>
+</div>
+{% endblock %}

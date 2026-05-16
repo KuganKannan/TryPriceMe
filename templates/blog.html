@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Blog — TryPriceMe{% endblock %}
+
+{% block content %}
+<div class="inner-page">
+  <div class="inner-page-header">
+    <div class="section-label">From the team</div>
+    <h1 class="inner-page-title">Blog</h1>
+    <p class="inner-page-sub">Updates, technical deep-dives, and thoughts on building TryPriceMe.</p>
+  </div>
+
+  <div class="blog-grid">
+    <a href="/blog/introducing-trypriceme" class="blog-card blog-card-featured">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Product</span>
+        <span class="blog-date">May 1, 2026</span>
+      </div>
+      <h2 class="blog-card-title">Introducing TryPriceMe: real-time price comparison for everyone</h2>
+      <p class="blog-card-excerpt">We built TryPriceMe because price comparison tools were either too slow, too cluttered, or locked behind sign-ups. Here's the full story of why we built it and how it works under the hood.</p>
+      <div class="blog-card-footer">
+        <div class="blog-author">
+          <div class="blog-author-avatar">K</div>
+          <span>Kugan Kannan</span>
+        </div>
+        <span class="blog-read-time">5 min read</span>
+      </div>
+    </a>
+
+    <a href="/blog/scraping-without-getting-blocked" class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Engineering</span>
+        <span class="blog-date">Apr 20, 2026</span>
+      </div>
+      <h2 class="blog-card-title">How we scrape 15+ stores without getting blocked</h2>
+      <p class="blog-card-excerpt">Bot detection has gotten sophisticated. This post walks through the techniques we use — stealth Playwright, navigator patching, and why we built an eBay API fallback path.</p>
+      <div class="blog-card-footer">
+        <div class="blog-author">
+          <div class="blog-author-avatar">K</div>
+          <span>Kugan Kannan</span>
+        </div>
+        <span class="blog-read-time">8 min read</span>
+      </div>
+    </a>
+
+    <a href="/blog/multi-region-support" class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Product</span>
+        <span class="blog-date">Apr 10, 2026</span>
+      </div>
+      <h2 class="blog-card-title">Multi-region support: searching across 5 countries at once</h2>
+      <p class="blog-card-excerpt">Adding UK, India, Australia, and Global regions meant more than just new scrapers — we had to rethink currency handling, regional store quirks, and how to surface results meaningfully.</p>
+      <div class="blog-card-footer">
+        <div class="blog-author">
+          <div class="blog-author-avatar">K</div>
+          <span>Kugan Kannan</span>
+        </div>
+        <span class="blog-read-time">6 min read</span>
+      </div>
+    </a>
+
+    <a href="/blog/whats-next" class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Roadmap</span>
+        <span class="blog-date">Apr 1, 2026</span>
+      </div>
+      <h2 class="blog-card-title">What's next: price history, alerts, and browser extensions</h2>
+      <p class="blog-card-excerpt">We're working on persistent price tracking so you can set an alert and get notified when a product drops below your target. Here's our roadmap for the next few months.</p>
+      <div class="blog-card-footer">
+        <div class="blog-author">
+          <div class="blog-author-avatar">K</div>
+          <span>Kugan Kannan</span>
+        </div>
+        <span class="blog-read-time">4 min read</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="blog-subscribe">
+    <div class="subscribe-inner">
+      <h3>Stay in the loop</h3>
+      <p>Get notified when we publish new posts or ship new features.</p>
+      <form class="subscribe-form" onsubmit="handleSubscribe(event)">
+        <input type="email" placeholder="your@email.com" required />
+        <button type="submit" class="btn btn-primary">Subscribe</button>
+      </form>
+      <p id="subscribe-success" style="display:none; color: var(--best); margin-top: 12px; font-size: 14px;">✓ You're subscribed!</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handleSubscribe(e) {
+  e.preventDefault();
+  document.getElementById('subscribe-success').style.display = 'block';
+  e.target.reset();
+}
+</script>
+{% endblock %}

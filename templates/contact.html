@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Contact — TryPriceMe{% endblock %}
+
+{% block content %}
+<div class="inner-page">
+  <div class="inner-page-header">
+    <div class="section-label">Get in touch</div>
+    <h1 class="inner-page-title">Contact</h1>
+    <p class="inner-page-sub">Have a question, found a bug, or want to collaborate? We'd love to hear from you.</p>
+  </div>
+
+  <div class="contact-layout">
+    <div class="contact-left">
+      <div class="contact-info-card">
+        <div class="contact-info-title">Reach us directly</div>
+        <div class="contact-info-row">
+          <div class="contact-info-icon">✉️</div>
+          <div>
+            <div class="contact-info-label">Email</div>
+            <a href="mailto:kugankannan.ai@gmail.com" class="contact-info-value">kugankannan.ai@gmail.com</a>
+          </div>
+        </div>
+        <div class="contact-info-row">
+          <div class="contact-info-icon">🐙</div>
+          <div>
+            <div class="contact-info-label">GitHub</div>
+            <a href="https://github.com/KuganCodeArchive" target="_blank" rel="noopener" class="contact-info-value">KuganCodeArchive ↗</a>
+          </div>
+        </div>
+        <div class="contact-info-row">
+          <div class="contact-info-icon">🔗</div>
+          <div>
+            <div class="contact-info-label">KuraFi Labs</div>
+            <a href="https://kurafilabs.vercel.app" target="_blank" rel="noopener" class="contact-info-value">kurafilabs.vercel.app ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-info-card">
+        <div class="contact-info-title">Quick links</div>
+        <div class="contact-quick-links">
+          <a href="/tool" class="quick-link">→ Try the price tool</a>
+          <a href="/blog" class="quick-link">→ Read the blog</a>
+          <a href="https://kurafilabs.vercel.app" target="_blank" rel="noopener" class="quick-link">→ See KuraFi Labs</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-right">
+      <form class="contact-form" id="contact-form" onsubmit="handleContact(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cf-name">Name</label>
+            <input class="form-input" id="cf-name" type="text" placeholder="Your name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cf-email">Email</label>
+            <input class="form-input" id="cf-email" type="email" placeholder="your@email.com" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cf-subject">Subject</label>
+          <select class="form-input form-select" id="cf-subject">
+            <option value="">Select a topic…</option>
+            <option value="bug">Bug report</option>
+            <option value="feature">Feature request</option>
+            <option value="collab">Collaboration</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cf-message">Message</label>
+          <textarea class="form-input form-textarea" id="cf-message" placeholder="Tell us what's on your mind…" rows="6" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Send Message →</button>
+        <div id="contact-success" class="contact-success" style="display:none;">
+          <span>✓</span> Message sent! We'll get back to you soon.
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handleContact(e) {
+  e.preventDefault();
+  document.getElementById('contact-form').querySelectorAll('input, textarea, select, button').forEach(el => el.disabled = true);
+  document.getElementById('contact-success').style.display = 'flex';
+}
+</script>
+{% endblock %}

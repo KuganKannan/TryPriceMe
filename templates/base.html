@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TryPriceMe{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <div class="logo-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      TryPriceMe
+    </a>
+    <div class="nav-links">
+      <a href="/tool" class="nav-link {% if page == 'tool' %}active{% endif %}">Tool</a>
+      <a href="/blog" class="nav-link {% if page == 'blog' %}active{% endif %}">Blog</a>
+      <a href="/contact" class="nav-link {% if page == 'contact' %}active{% endif %}">Contact</a>
+      {% if current_user %}
+      <a href="/history" class="nav-link {% if page == 'history' %}active{% endif %}">History</a>
+      {% endif %}
+    </div>
+    {% if current_user %}
+      <div class="nav-auth">
+        <span class="nav-user-email">{{ current_user.email }}</span>
+        <a href="/auth/signout" class="btn btn-ghost btn-sm">Sign out</a>
+      </div>
+    {% else %}
+      <div class="nav-auth">
+        <a href="/auth/signin" class="nav-link">Sign in</a>
+        <a href="/auth/signup" class="btn btn-nav-signup">Sign up →</a>
+      </div>
+    {% endif %}
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="nav-logo footer-logo">
+        <div class="logo-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        TryPriceMe
+      </a>
+      <p class="footer-tagline">Real-time price comparison across the web.</p>
+      <p class="footer-credit">A <a href="https://kurafilabs.vercel.app" target="_blank" rel="noopener">KuraFi Labs</a> product</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <div class="footer-col-title">Product</div>
+        <a href="/tool" class="footer-link">Price Tool</a>
+        <a href="/#features" class="footer-link">Features</a>
+        <a href="/#how-it-works" class="footer-link">How it works</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Company</div>
+        <a href="/blog" class="footer-link">Blog</a>
+        <a href="/contact" class="footer-link">Contact</a>
+        <a href="https://kurafilabs.vercel.app" target="_blank" rel="noopener" class="footer-link">KuraFi Labs ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 KuraFi Labs. All rights reserved.</span>
+    <span>Built with ♥ by <a href="https://kurafilabs.vercel.app" target="_blank" rel="noopener">KuraFi Labs</a></span>
+  </div>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

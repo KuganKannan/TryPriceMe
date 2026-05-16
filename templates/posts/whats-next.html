@@ -1,0 +1,67 @@
+{% extends "blog_post.html" %}
+{% block article_content %}
+
+<p>TryPriceMe's first version does one thing: search for a product right now and show you who sells it cheapest. It does that well. But "right now" is a significant limitation. Prices change. What's cheapest today might not be cheapest next week. And you shouldn't have to remember to come back and check.</p>
+
+<p>Here's what we're building next.</p>
+
+<h2>Price history tracking</h2>
+
+<p>The most-requested feature by far. When you look at a product and see it listed for $89, is that a good price? Is it down from $120, or has it been sitting at $89 for six months? Without history, you're flying blind.</p>
+
+<p>Building this properly requires a database — the current TryPriceMe architecture is completely stateless, fetching everything live on every request. We're going to add a lightweight persistence layer (SQLite locally, Postgres in production) that stores price snapshots whenever a product is searched.</p>
+
+<p>The history chart will show price over time per store, so you can see not just "is this cheap" but "which store has been consistently cheapest" and "is this a real sale or just noise."</p>
+
+<div class="callout callout-info">
+  <div class="callout-icon">📊</div>
+  <div class="callout-body"><strong>ETA: summer 2026.</strong> We're currently evaluating the data model. The main question is how to handle the same product appearing under slightly different titles across stores.</div>
+</div>
+
+<h2>Price drop alerts</h2>
+
+<p>Once we have history, alerts are the natural next step. You find a product, it's $120, you think it's worth $90. You set an alert. When any store we track drops it to $90 or below, you get notified.</p>
+
+<p>The notification mechanism is the interesting design decision. Email is reliable but requires an account. Browser push notifications are frictionless but only work when the browser is open. We're leaning toward email for the MVP — it's the most universally useful even if it requires a sign-up.</p>
+
+<p>This will be the first feature that requires any kind of account, which is a philosophical shift from TryPriceMe's current "zero friction" ethos. We're going to keep the free tier generous — alerts for up to 10 products with no expiry.</p>
+
+<h2>Browser extension</h2>
+
+<p>The context switch is real. You're on Amazon looking at a laptop, you wonder if it's cheaper on eBay, you open a new tab, navigate to TryPriceMe, type in the product name. That's four steps when it should be one.</p>
+
+<p>A browser extension that detects when you're on a product page and shows a price comparison badge in the corner — or pops up when you click it — would eliminate that friction entirely. The extension can read the product name from the page title or the structured data Amazon and others include, then call our existing <code>/api/search</code> endpoint in the background.</p>
+
+<pre><code>// Planned extension logic (Chrome MV3)
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status === 'complete' && isProductPage(tab.url)) {
+    const productName = extractProductName(tab);
+    fetchPrices(productName).then(showBadge);
+  }
+});</code></pre>
+
+<p>We'll ship Chrome first, then Firefox. Safari's extension model is different enough that it's a separate effort.</p>
+
+<h2>More stores</h2>
+
+<p>There are obvious gaps in the current store list. In the US: Costco, B&H Photo, Adorama, Micro Center. In the UK: John Lewis, Amazon Warehouse. In India: Croma, Reliance Digital. These are all on the list.</p>
+
+<p>The constraint isn't motivation — it's maintenance. Every scraper we add is one more thing that can break when a store updates their frontend. We're cautious about adding stores we can't commit to monitoring.</p>
+
+<blockquote>We'd rather have 15 scrapers that work reliably than 30 scrapers where half return stale or missing results.</blockquote>
+
+<h2>Mobile</h2>
+
+<p>The current site is responsive and works fine on mobile, but it's not optimised for it. A native app — or at minimum a Progressive Web App with offline support and home-screen install — would make the experience noticeably better on phones.</p>
+
+<p>This is lower priority than price history and alerts, but it's on the list.</p>
+
+<h2>What we won't build</h2>
+
+<p>Just as important: things we've explicitly decided not to build. No social features — wishlists you can share, following other users, public price feeds. That's a different product. No ads. No selling user search data. No "sponsored" placements that boost certain stores in the results.</p>
+
+<p>TryPriceMe's value is unbiased results. The moment we put a thumb on the scale, even a small one, we've undermined the whole point.</p>
+
+<p>If you have a feature request or want to share what you'd find most useful, <a href="/contact">reach out</a>. We read everything.</p>
+
+{% endblock %}

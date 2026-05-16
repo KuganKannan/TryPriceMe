@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Search History — TryPriceMe{% endblock %}
+
+{% block content %}
+{% set FLAGS = {'us': '🇺🇸', 'uk': '🇬🇧', 'in': '🇮🇳', 'au': '🇦🇺', 'global': '🌐'} %}
+
+<div class="inner-page">
+  <div class="history-header">
+    <div>
+      <h1 class="inner-page-title">Search History</h1>
+      <p class="inner-page-sub" id="history-count">
+        {{ total }} search{{ 'es' if total != 1 else '' }}
+      </p>
+    </div>
+    {% if total > 0 %}
+    <button class="btn btn-ghost btn-sm" id="clear-all-btn">Clear all</button>
+    {% endif %}
+  </div>
+
+  {% if not grouped %}
+    <div class="history-empty">
+      <div class="history-empty-icon">🔍</div>
+      <div class="history-empty-title">No searches yet</div>
+      <div class="history-empty-sub">Your searches will appear here once you're signed in and start comparing prices.</div>
+      <a href="/tool" class="btn btn-primary">Try the tool →</a>
+    </div>
+  {% else %}
+    {% for label, searches in grouped %}
+    <div class="history-group">
+      <div class="history-date-label">{{ label }}</div>
+      {% for s in searches %}
+      <div class="history-card" data-id="{{ s.id }}">
+        <a class="history-card-link"
+           href="/tool?q={{ s.query | urlencode }}&region={{ s.region }}">
+          <div class="history-card-query">
+            <span class="history-flag">{{ FLAGS.get(s.region, '🌐') }}</span>
+            <span class="history-query-text">{{ s.query }}</span>
+          </div>
+          <div class="history-card-meta">
+            {% if s.result_count %}{{ s.result_count }} result{{ 's' if s.result_count != 1 else '' }}{% endif %}
+            {% if s.best_price and s.symbol %}&nbsp;·&nbsp;Best:&nbsp;{{ s.symbol }}{{ "%.2f" | format(s.best_price) }}{% endif %}
+            &nbsp;·&nbsp;{{ s.created_at | time_ago }}
+          </div>
+        </a>
+        <button class="history-delete-btn" data-id="{{ s.id }}" title="Remove">×</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  {% endif %}
+</div>
+
+<script>
+document.querySelectorAll('.history-delete-btn').forEach(btn => {
+  btn.addEventListener('click', async e => {
+    e.preventDefault();
+    const id   = btn.dataset.id;
+    const card = document.querySelector(`.history-card[data-id="${id}"]`);
+    try {
+      const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        card.style.transition = 'opacity 0.18s, transform 0.18s';
+        card.style.opacity    = '0';
+        card.style.transform  = 'translateX(16px)';
+        setTimeout(() => {
+          card.remove();
+          const remaining = document.querySelectorAll('.history-card').length;
+          const countEl = document.getElementById('history-count');
+          if (countEl) countEl.textContent = `${remaining} search${remaining !== 1 ? 'es' : ''}`;
+          document.querySelectorAll('.history-group').forEach(g => {
+            if (!g.querySelector('.history-card')) g.remove();
+          });
+          if (remaining === 0) location.reload();
+        }, 200);
+      }
+    } catch (_) {}
+  });
+});
+
+const clearBtn = document.getElementById('clear-all-btn');
+if (clearBtn) {
+  clearBtn.addEventListener('click', async () => {
+    if (!confirm('Delete all search history? This cannot be undone.')) return;
+    try {
+      const res = await fetch('/api/history', { method: 'DELETE' });
+      if (res.ok) location.reload();
+    } catch (_) {}
+  });
+}
+</script>
+{% endblock %}

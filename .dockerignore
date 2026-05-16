@@ -1,0 +1,11 @@
+.env
+.git
+.gitignore
+.idea
+.claude
+__pycache__
+*.pyc
+*.pyo
+*.png
+*.jpg
+debug_*.png

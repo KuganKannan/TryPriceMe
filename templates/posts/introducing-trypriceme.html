@@ -1,0 +1,60 @@
+{% extends "blog_post.html" %}
+{% block article_content %}
+
+<p>Price comparison should be simple. You want to buy something — a pair of headphones, a new laptop, a camera lens — and you want to know who's selling it cheapest right now. That's it. But every tool we tried to use made it harder than it needed to be.</p>
+
+<p>Existing price comparison sites either showed stale cached data from days ago, buried results behind ads and affiliate links, required you to create an account before seeing anything useful, or only covered one country. We got frustrated enough to build something better. That's TryPriceMe.</p>
+
+<h2>What TryPriceMe actually does</h2>
+
+<p>Every time you search, TryPriceMe fires live requests to every supported store simultaneously. There's no database of cached prices — every result you see was fetched in the last few seconds. If Amazon just dropped a price, you'll see it. If a product just sold out on eBay, it won't appear.</p>
+
+<p>The results come back sorted by price, lowest first. The best deal gets a green highlight. You also see the average and highest price so you can gauge whether you're looking at a market anomaly or a typical price range. Every result card links directly to the live store listing — no redirects, no middlemen.</p>
+
+<div class="callout callout-info">
+  <div class="callout-icon">💡</div>
+  <div class="callout-body"><strong>No account needed.</strong> TryPriceMe is completely free and open. Just search. We don't collect emails, track users, or run ads.</div>
+</div>
+
+<h2>The tech stack</h2>
+
+<p>The backend is a Flask app. Scraping is handled by Playwright — a browser automation library that spins up a real Chromium instance, which is far harder to detect as a bot than simple HTTP requests. BeautifulSoup parses the HTML once the page renders.</p>
+
+<p>For concurrent fetching, we use a <code>ThreadPoolExecutor</code> that fires all store scrapers at the same time. Searching 6 US stores takes about the same wall-clock time as searching one, since they all run in parallel.</p>
+
+<pre><code>with ThreadPoolExecutor(max_workers=min(len(scrapers), 4)) as ex:
+    futures = {ex.submit(fn, product): fn for fn in scrapers}
+    for future in as_completed(futures):
+        results.extend(future.result() or [])</code></pre>
+
+<p>The frontend is vanilla JavaScript — no framework overhead. The search box hits a <code>/api/search</code> endpoint that returns JSON, and the JS renders result cards directly into the DOM.</p>
+
+<h2>Regions and stores</h2>
+
+<p>At launch, TryPriceMe covers five regions:</p>
+
+<ul>
+  <li><strong>US</strong> — Amazon, eBay, Walmart, Best Buy, Target, Newegg</li>
+  <li><strong>UK</strong> — Amazon UK, eBay UK, Argos, Currys</li>
+  <li><strong>India</strong> — Amazon IN, Flipkart</li>
+  <li><strong>Australia</strong> — Amazon AU, JB Hi-Fi</li>
+  <li><strong>Global</strong> — Amazon, eBay, AliExpress, Newegg</li>
+</ul>
+
+<p>Each region automatically uses the correct currency. Switch from US to India and every price switches to ₹ without you doing anything.</p>
+
+<h2>Why we kept it simple</h2>
+
+<p>There's a real temptation when building tools like this to pile on features — wishlists, price history charts, user accounts, email alerts, browser extensions. We resisted all of that for the first release.</p>
+
+<p>The core value is instant, real-time price comparison with no friction. Every feature we added on top of that made it harder to do the one thing well. We'd rather ship something that does one thing excellently than something that does ten things passably.</p>
+
+<blockquote>The best version of a tool is the one you actually use. Friction is the enemy.</blockquote>
+
+<h2>What's coming</h2>
+
+<p>That said, there are obvious things on the roadmap. Price history tracking — so you can see whether a "deal" is actually a deal or just the normal price. Drop alerts — set a target price and get notified when something hits it. A browser extension so you can check prices without leaving the page you're on.</p>
+
+<p>We'll write about all of those as we build them. In the meantime, <a href="/tool">try TryPriceMe</a> and let us know what you think.</p>
+
+{% endblock %}

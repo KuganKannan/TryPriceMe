@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign In — TryPriceMe{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to your TryPriceMe account</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" class="auth-form">
+      <div class="form-group">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-input" type="email" id="email" name="email"
+               placeholder="you@example.com" required autofocus />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-input" type="password" id="password" name="password"
+               placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full auth-submit">Sign in</button>
+    </form>
+
+    <p class="auth-switch">Don't have an account? <a href="/auth/signup">Sign up</a></p>
+  </div>
+</div>
+{% endblock %}

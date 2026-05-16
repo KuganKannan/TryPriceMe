@@ -1,0 +1,83 @@
+{% extends "blog_post.html" %}
+{% block article_content %}
+
+<p>Scraping e-commerce stores in 2025 is a constant arms race. The stores want to serve paying customers quickly and keep bots out. We want to read publicly-visible prices without logging in. Both goals are reasonable — but the tools the stores use to distinguish "real browser" from "automated browser" have gotten genuinely sophisticated.</p>
+
+<p>Here's a rundown of everything we do to keep TryPriceMe's scrapers working reliably.</p>
+
+<h2>Why simple HTTP requests don't work</h2>
+
+<p>The naive approach to scraping is sending an HTTP GET request with a reasonable <code>User-Agent</code> header and parsing the HTML response. This worked fine circa 2015. Today, most major retailers render their product listings with JavaScript — the initial HTML response is a mostly-empty shell, and the actual content arrives after React or a similar framework runs in the browser.</p>
+
+<p>Beyond that, services like Cloudflare, PerimeterX, and DataDome run behavioral fingerprinting that analyses dozens of signals: TLS fingerprint, HTTP/2 header ordering, canvas rendering, WebGL renderer strings, timing of mouse and keyboard events, and more. A plain <code>requests.get()</code> call fails all of these checks immediately.</p>
+
+<h2>Playwright: a real browser</h2>
+
+<p>We use Playwright to launch a real Chromium instance. Playwright controls it programmatically, but from the outside it looks like a genuine browser — because it is one. It sends proper TLS handshakes, renders JavaScript, fires real layout events, and produces authentic canvas and WebGL fingerprints.</p>
+
+<pre><code>with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 800},
+        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64)..."
+    )
+    page = context.new_page()</code></pre>
+
+<p>We wait for the page to fully load, scroll 600px to trigger lazy-loaded content, then wait an additional 1500ms before reading the DOM. This mimics realistic user behaviour well enough to pass most first-generation bot checks.</p>
+
+<h2>The navigator patches</h2>
+
+<p>Headless Chromium has one glaring tell by default: <code>navigator.webdriver</code> is set to <code>true</code>. Every serious bot-detection library checks this first. We patch it — along with several other telltale properties — by injecting a script that runs before any page JavaScript:</p>
+
+<pre><code>_STEALTH_JS = """
+Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+Object.defineProperty(navigator, 'plugins', {
+    get: () => [1, 2, 3, 4, 5]
+});
+window.chrome = { runtime: {} };
+const originalQuery = window.navigator.permissions.query;
+window.navigator.permissions.query = (params) =>
+    params.name === 'notifications'
+        ? Promise.resolve({ state: Notification.permission })
+        : originalQuery(params);
+"""
+
+context.add_init_script(_STEALTH_JS)</code></pre>
+
+<p>The key detail is <code>add_init_script</code> — this runs before the page's own JavaScript, so no detection script ever sees the un-patched values.</p>
+
+<h2>playwright-stealth on top</h2>
+
+<p>If you install the <code>playwright-stealth</code> package, we apply it as a second layer. It handles a broader set of fingerprint patches including WebGL vendor strings, screen colour depth, and more. It's optional but recommended — install it with <code>pip install playwright-stealth</code> and TryPriceMe will pick it up automatically.</p>
+
+<div class="callout callout-tip">
+  <div class="callout-icon">✅</div>
+  <div class="callout-body"><strong>Tip:</strong> If you're getting blocked on Amazon or Walmart, installing <code>playwright-stealth</code> often fixes it. Run <code>pip install playwright-stealth</code> and restart the app.</div>
+</div>
+
+<h2>The eBay API path</h2>
+
+<p>eBay scraping is notoriously unreliable — their bot detection is aggressive and their DOM structure changes frequently. We built a dual-path system: if you provide eBay API credentials via environment variables, TryPriceMe uses eBay's official Browse API instead of scraping. This is far more reliable and isn't subject to bot detection at all.</p>
+
+<pre><code>if os.getenv("EBAY_APP_ID") and os.getenv("EBAY_CERT_ID"):
+    return _scrape_ebay_api(product)   # reliable
+else:
+    return _scrape_ebay_playwright(product)  # fragile fallback</code></pre>
+
+<p>The API path also caches the OAuth token so we're not re-authenticating on every request. eBay developer credentials are free and take about five minutes to set up — see the CLAUDE.md for instructions.</p>
+
+<h2>Flipkart's rotating class names</h2>
+
+<p>Flipkart is the trickiest scraper to maintain. Their CSS class names are generated at build time — something like <code>._1AtVbE</code> — and they change on every deploy. A selector that worked yesterday breaks silently today.</p>
+
+<p>Our solution: use stable structural selectors where possible. We use <code>div[data-id]</code> as the container (this attribute is stable because it's functional, not presentational) and maintain a list of class-pattern fallbacks for title and price extraction that we update when they rotate.</p>
+
+<h2>Debug screenshots</h2>
+
+<p>When a scraper breaks, the hardest part is figuring out <em>what</em> the site is showing — a CAPTCHA? A bot interstitial? A changed layout? We ship a <code>test_scraper.py</code> diagnostic tool that runs scrapers with <code>headless=False</code> (visible browser) and saves <code>debug_*.png</code> screenshots at each stage. That's usually enough to diagnose whether it's a bot block or a selector change.</p>
+
+<blockquote>The best debugging tool for a scraper is a screenshot at the exact moment the selector fails to match.</blockquote>
+
+<p>The scraping landscape will keep changing. Bot detection gets smarter, stores update their layouts, new fingerprinting techniques emerge. We treat the scrapers as something that requires active maintenance, not a set-and-forget system. If you notice a store returning no results, open an issue — or better yet, run <code>test_scraper.py</code> and share the screenshot.</p>
+
+{% endblock %}
